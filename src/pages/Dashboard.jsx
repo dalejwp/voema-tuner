@@ -1,10 +1,31 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Activity, Thermometer, Wind, Gauge, Zap, Radio, Map, BarChart2, AlertTriangle, Settings } from 'lucide-react';
+import { Activity, Thermometer, Wind, Gauge, Zap, Radio, Map, BarChart2, AlertTriangle, Settings, FlaskConical } from 'lucide-react';
 import { useConnectionStore, useLoggerStore, useVehicleStore } from '../store';
 import { SimulatorEngine } from '../services/simulator';
+import { OBD2Service } from '../services/obd2';
 
-const simRef = { current: null };
+// Module-level refs so they survive re-renders without re-creating
+const simRef   = { current: null };
+const obd2Ref  = { current: null };
+
+const POLL_PIDS = [
+  '010C', // RPM
+  '010D', // vehicle speed (unused in gauges, but good to have)
+  '010B', // MAP
+  '0105', // ECT
+  '010F', // IAT
+  '0111', // TPS
+];
+
+// PID code → gauge key mapping
+const PID_TO_KEY = {
+  '010C': 'rpm',
+  '010B': 'map',
+  '0105': 'ect',
+  '010F': 'iat',
+  '0111': 'tps',
+};
 
 const GAUGES = [
   {
@@ -56,6 +77,8 @@ const GAUGES = [
     color: '#EC4899',
   },
 ];
+
+const INIT_DATA = { rpm: 0, afr: 14.7, map: 101.3, ect: 20, iat: 25, tps: 0 };
 
 function GaugeCard({ gauge, value }) {
   const pct = Math.max(0, Math.min(1, (value - gauge.min) / (gauge.max - gauge.min)));
@@ -117,19 +140,18 @@ function GaugeCard({ gauge, value }) {
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { status } = useConnectionStore();
-  const { addFrame, currentFrame, frames } = useLoggerStore();
+  const { status, isSimulator } = useConnectionStore();
+  const { addFrame } = useLoggerStore();
   const { selectedVehicle } = useVehicleStore();
-  const [liveData, setLiveData] = useState({ rpm: 0, afr: 14.7, map: 101.3, ect: 20, iat: 25, tps: 0 });
+  const [liveData, setLiveData] = useState(INIT_DATA);
   const [receiving, setReceiving] = useState(false);
+  const [obd2Error, setObd2Error] = useState(null);
 
+  // ── Simulator mode ──────────────────────────────────────────────────────────
   useEffect(() => {
-    if (status !== 'connected') return;
+    if (status !== 'connected' || !isSimulator) return;
 
-    // Start simulator (or hook real OBD if available)
-    if (!simRef.current) {
-      simRef.current = new SimulatorEngine();
-    }
+    if (!simRef.current) simRef.current = new SimulatorEngine();
     const sim = simRef.current;
     sim.start();
 
@@ -144,7 +166,59 @@ export default function Dashboard() {
       sim.stop();
       setReceiving(false);
     };
-  }, [status]);
+  }, [status, isSimulator]);
+
+  // ── Real OBD2 mode ──────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (status !== 'connected' || isSimulator) return;
+
+    const { port } = useConnectionStore.getState();
+    if (!port) return;
+
+    if (!obd2Ref.current) obd2Ref.current = new OBD2Service();
+    const obd2 = obd2Ref.current;
+
+    let mounted = true;
+
+    (async () => {
+      try {
+        const result = await obd2.connect(port);
+        if (!mounted) return;
+
+        if (!result.success) {
+          setObd2Error(result.error || 'Failed to connect to ELM327');
+          return;
+        }
+
+        // Accumulate partial data — each PID arrives separately
+        let partialFrame = { ...INIT_DATA };
+
+        obd2.onData(({ pid, name, value }) => {
+          if (!mounted) return;
+          const key = PID_TO_KEY[pid];
+          if (key !== undefined) {
+            partialFrame = { ...partialFrame, [key]: value, ts: Date.now() };
+            setLiveData({ ...partialFrame });
+            addFrame({ ...partialFrame });
+            setReceiving(true);
+          }
+        });
+
+        obd2.startPolling(POLL_PIDS, 80); // ~12 Hz rotation across all PIDs
+      } catch (err) {
+        if (mounted) setObd2Error(err.message);
+      }
+    })();
+
+    return () => {
+      mounted = false;
+      if (obd2Ref.current) {
+        obd2Ref.current.disconnect().catch(() => {});
+        obd2Ref.current = null;
+      }
+      setReceiving(false);
+    };
+  }, [status, isSimulator]);
 
   const data = liveData;
 
@@ -173,7 +247,20 @@ export default function Dashboard() {
             )}
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            {/* Simulator badge */}
+            {status === 'connected' && isSimulator && (
+              <div style={{
+                display: 'flex', alignItems: 'center', gap: '6px',
+                padding: '6px 12px', borderRadius: '8px',
+                background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.3)',
+              }}>
+                <FlaskConical size={13} color="#F59E0B" />
+                <span style={{ fontSize: '11px', fontWeight: '700', letterSpacing: '0.1em', color: '#F59E0B' }}>SIMULATOR</span>
+              </div>
+            )}
+
+            {/* Live / idle badge */}
             {status !== 'connected' && (
               <button
                 onClick={() => navigate('/connect')}
@@ -186,12 +273,32 @@ export default function Dashboard() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 14px', borderRadius: '10px', background: receiving ? 'rgba(34,197,94,0.1)' : 'rgba(158,158,158,0.1)' }}>
                 <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: receiving ? '#22C55E' : '#9E9E9E', animation: receiving ? 'livepulse 1.5s ease-in-out infinite' : 'none' }} />
                 <span style={{ fontSize: '12px', fontWeight: '700', letterSpacing: '0.1em', color: receiving ? '#22C55E' : '#9E9E9E' }}>
-                  {receiving ? 'LIVE' : 'IDLE'}
+                  {receiving ? (isSimulator ? 'RUNNING' : 'LIVE') : 'IDLE'}
                 </span>
               </div>
             )}
           </div>
         </div>
+
+        {/* OBD2 error banner */}
+        {obd2Error && (
+          <div style={{
+            marginBottom: '20px', padding: '14px 18px', borderRadius: '12px',
+            background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)',
+            display: 'flex', alignItems: 'center', gap: '10px',
+          }}>
+            <AlertTriangle size={16} color="#EF4444" />
+            <span style={{ fontSize: '13px', color: '#EF4444', fontWeight: '500' }}>
+              OBD2 error: {obd2Error}
+            </span>
+            <button
+              onClick={() => navigate('/connect')}
+              style={{ marginLeft: 'auto', padding: '6px 12px', borderRadius: '8px', border: '1px solid rgba(239,68,68,0.3)', background: 'transparent', color: '#EF4444', fontSize: '12px', cursor: 'pointer', fontWeight: '600' }}
+            >
+              Reconnect
+            </button>
+          </div>
+        )}
 
         {/* Gauges grid */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '24px' }}>
@@ -200,7 +307,7 @@ export default function Dashboard() {
           ))}
         </div>
 
-        {/* Voltage strip */}
+        {/* Voltage + Knock strip */}
         {data.voltage && (
           <div style={{
             background: '#fff', borderRadius: '12px', padding: '14px 20px',

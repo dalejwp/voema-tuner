@@ -7,6 +7,7 @@ export const useConnectionStore = create((set, get) => ({
   voltage: null,
   error: null,
   device: null,
+  isSimulator: false,
 
   setStatus: (status) => set({ status }),
 
@@ -20,8 +21,10 @@ export const useConnectionStore = create((set, get) => ({
 
   setDevice: (device) => set({ device }),
 
+  setIsSimulator: (isSimulator) => set({ isSimulator }),
+
   connect: async (portPath) => {
-    set({ status: 'connecting', error: null });
+    set({ status: 'connecting', error: null, isSimulator: false });
     try {
       set({ port: portPath, status: 'connected', error: null });
     } catch (err) {
@@ -36,6 +39,7 @@ export const useConnectionStore = create((set, get) => ({
       voltage: null,
       error: null,
       device: null,
+      isSimulator: false,
     });
   },
 }));

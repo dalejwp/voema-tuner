@@ -37,7 +37,7 @@ export default function Connect() {
   const navigate = useNavigate();
   const {
     status, portList, port, voltage, error, device,
-    setPort, setPortList, connect, setStatus, setVoltage, setDevice,
+    setPort, setPortList, connect, setStatus, setVoltage, setDevice, setIsSimulator,
   } = useConnectionStore();
   const { selectedVehicle } = useVehicleStore();
 
@@ -83,9 +83,10 @@ export default function Connect() {
   };
 
   const handleSimulator = () => {
+    setIsSimulator(true);
     setStatus('connected');
     setVoltage(14.2);
-    setDevice('ELM327 Simulator v2.1');
+    setDevice('VOEMA Simulator v2.1');
     navigate('/dashboard');
   };
 
