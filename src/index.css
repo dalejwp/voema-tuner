@@ -1,0 +1,272 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── BMW-Inspired Design System ───────────────────────────────────────────
+   Precision. Performance. Zero radius. Angular geometry. German engineering.
+   ────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Brand */
+  --brand: #FF5722;
+  --brand-dark: #E64A19;
+
+  /* BMW-derived neutrals */
+  --ink: #262626;          /* primary dark surface */
+  --ink-light: #3a3a3a;
+  --steel: #757575;        /* secondary text */
+  --silver: #bbbbbb;       /* muted */
+  --border: #e5e5e5;
+  --surface: #ffffff;
+  --bg: #f8f8f8;
+
+  /* Typography */
+  --font-display-weight: 300;
+  --font-nav-weight: 900;
+  --font-btn-weight: 700;
+  --line-height-tight: 1.15;
+  --line-height-display: 1.30;
+}
+
+/* ─── Base Reset ─────────────────────────────────────────────────────────── */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  border-radius: 0 !important; /* BMW: zero radius everywhere */
+}
+
+/* Allow only status pills to be round */
+.pill-round { border-radius: 9999px !important; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  line-height: var(--line-height-tight);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+/* Allow text selection in data/editor areas */
+.selectable { user-select: text; }
+
+/* ─── BMW Typography Classes ─────────────────────────────────────────────── */
+
+.type-display {
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  line-height: 1.30;
+}
+
+.type-section {
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.30;
+  font-size: 0.75rem;
+}
+
+.type-nav {
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1.15;
+}
+
+.type-body { font-weight: 400; line-height: 1.15; }
+.type-btn  { font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.type-mono { font-family: 'JetBrains Mono', Consolas, monospace; }
+
+/* ─── Section Band (dark header strip above content) ─────────────────────── */
+
+.section-band {
+  background: var(--ink);
+  color: var(--silver);
+  padding: 10px 24px;
+  font-size: 0.6875rem;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  line-height: 1.30;
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────────── */
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--ink-light); }
+::-webkit-scrollbar-thumb { background: var(--brand); }
+::-webkit-scrollbar-thumb:hover { background: var(--brand-dark); }
+* { scrollbar-width: thin; scrollbar-color: var(--brand) var(--ink-light); }
+
+/* ─── Map Cell (ECU table editor) ────────────────────────────────────────── */
+
+.map-cell {
+  transition: background-color 0.08s, border-color 0.08s;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.map-cell:hover {
+  border-color: var(--brand);
+  background-color: rgba(255, 87, 34, 0.08);
+  z-index: 1;
+}
+
+.map-cell.selected {
+  background-color: rgba(255, 87, 34, 0.15);
+  border-color: var(--brand);
+  outline: 1px solid var(--brand);
+  z-index: 2;
+}
+
+.map-cell.modified {
+  background-color: rgba(255, 193, 7, 0.12);
+}
+
+/* ─── Gauge Animations ───────────────────────────────────────────────────── */
+
+@keyframes gauge-fill {
+  from { stroke-dashoffset: var(--gauge-circumference, 283); }
+  to   { stroke-dashoffset: var(--gauge-offset, 0); }
+}
+
+@keyframes knock-flash {
+  0%, 100% { border-color: #ef4444; }
+  50%       { border-color: transparent; }
+}
+
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+.gauge-bar-fill {
+  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.knock-active {
+  animation: knock-flash 0.5s ease-in-out infinite;
+  border-width: 2px;
+  border-style: solid;
+}
+
+.live-badge {
+  animation: live-pulse 1.5s ease-in-out infinite;
+}
+
+/* ─── Utility Layer ──────────────────────────────────────────────────────── */
+
+@layer components {
+
+  /* BMW-style card: white bg, thin border, no shadow, sharp */
+  .card {
+    @apply bg-white border border-[#e5e5e5];
+  }
+
+  /* Dark panel for gauges / hero sections */
+  .panel-dark {
+    background: var(--ink);
+    color: white;
+  }
+
+  /* Primary brand button — sharp, uppercase, bold */
+  .btn-primary {
+    background: var(--brand);
+    color: white;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 12px 24px;
+    font-size: 0.875rem;
+    line-height: 1.15;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary:hover  { background: var(--brand-dark); }
+  .btn-primary:active { opacity: 0.9; }
+
+  /* Secondary — white with dark border */
+  .btn-secondary {
+    background: white;
+    color: var(--ink);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 11px 23px;
+    font-size: 0.875rem;
+    line-height: 1.15;
+    border: 1px solid var(--ink);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-secondary:hover { background: var(--ink); color: white; }
+
+  /* Ghost — on dark surface, white border bottom only */
+  .btn-ghost-dark {
+    background: transparent;
+    color: white;
+    font-weight: 400;
+    font-size: 0.875rem;
+    padding: 8px 0;
+    border: none;
+    border-bottom: 1px solid white;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: opacity 0.15s;
+  }
+
+  .btn-ghost-dark:hover { opacity: 0.7; }
+
+  /* Data label */
+  .label {
+    font-size: 0.6875rem;
+    font-weight: 300;
+    text-transform: uppercase;
+    letter-spacing: 0.10em;
+    color: var(--silver);
+    line-height: 1.30;
+  }
+
+  /* Mono data value */
+  .value-mono {
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-weight: 400;
+  }
+
+  /* Form input — BMW style */
+  .input-field {
+    @apply w-full bg-white border border-[#e5e5e5] px-3 py-2 text-sm text-[#262626];
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .input-field:focus { border-color: var(--brand); }
+
+  select.input-field {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23757575' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+}

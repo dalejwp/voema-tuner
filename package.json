@@ -1,0 +1,52 @@
+{
+  "name": "voema-tuner",
+  "version": "1.0.0",
+  "description": "VOEMA - Professional ECU Tuning Software. Built in Cape Town.",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "package": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "@react-three/drei": "^9.109.2",
+    "@react-three/fiber": "^8.17.10",
+    "electron-updater": "^6.2.1",
+    "fast-xml-parser": "^4.4.1",
+    "lucide-react": "^0.417.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.26.0",
+    "three": "^0.167.1",
+    "zustand": "^4.5.4"
+  },
+  "optionalDependencies": {
+    "serialport": "^12.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.20",
+    "electron": "^31.3.1",
+    "electron-builder": "^24.13.3",
+    "electron-vite": "^2.3.0",
+    "postcss": "^8.4.41",
+    "tailwindcss": "^3.4.9",
+    "vite": "^5.4.0"
+  },
+  "build": {
+    "appId": "com.voema.tuner",
+    "productName": "VOEMA Tuner",
+    "win": {
+      "target": ["nsis", "portable"],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "files": ["out/**/*", "definitions/**/*", "assets/**/*"],
+    "extraResources": [{ "from": "definitions", "to": "definitions" }]
+  }
+}
