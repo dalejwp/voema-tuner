@@ -2,18 +2,19 @@ import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Map, Zap, Activity,
-  TrendingUp, AlertTriangle, Settings,
+  TrendingUp, AlertTriangle, Settings, Volume2,
 } from 'lucide-react';
 import { useVehicleStore, useConnectionStore } from '../../store';
 
 const NAV_ITEMS = [
-  { label: 'Dashboard',     icon: LayoutDashboard, path: '/dashboard' },
-  { label: 'Map Editor',    icon: Map,              path: '/maps'      },
-  { label: 'Flash Manager', icon: Zap,              path: '/flash'     },
-  { label: 'Data Logger',   icon: Activity,         path: '/logger'    },
-  { label: 'Tune Stages',   icon: TrendingUp,       path: '/stages'    },
-  { label: 'Knock Monitor', icon: AlertTriangle,    path: '/knock'     },
-  { label: 'Settings',      icon: Settings,         path: '/settings'  },
+  { label: 'Dashboard',      icon: LayoutDashboard, path: '/dashboard' },
+  { label: 'Map Editor',     icon: Map,              path: '/maps'      },
+  { label: 'Flash Manager',  icon: Zap,              path: '/flash'     },
+  { label: 'Data Logger',    icon: Activity,         path: '/logger'    },
+  { label: 'Tune Stages',    icon: TrendingUp,       path: '/stages'    },
+  { label: 'Exhaust Profile',icon: Volume2,          path: '/exhaust'   },
+  { label: 'Knock Monitor',  icon: AlertTriangle,    path: '/knock'     },
+  { label: 'Settings',       icon: Settings,         path: '/settings'  },
 ];
 
 const STATUS_DOT = {
