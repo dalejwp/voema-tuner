@@ -52,7 +52,7 @@
     ],
     "publish": {
       "provider": "github",
-      "owner": "REPLACE_WITH_YOUR_GITHUB_USERNAME",
+      "owner": "dalejwp",
       "repo": "voema-tuner"
     },
     "win": {
