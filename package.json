@@ -8,7 +8,10 @@
     "build": "electron-vite build",
     "preview": "electron-vite preview",
     "package": "electron-builder --dir",
-    "dist": "electron-builder"
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
   },
   "dependencies": {
     "@react-three/drei": "^9.109.2",
@@ -38,15 +41,54 @@
   "build": {
     "appId": "com.voema.tuner",
     "productName": "VOEMA Tuner",
+    "copyright": "Copyright © 2025 VOEMA",
+    "files": [
+      "out/**/*",
+      "definitions/**/*",
+      "assets/**/*"
+    ],
+    "extraResources": [
+      { "from": "definitions", "to": "definitions" }
+    ],
+    "publish": {
+      "provider": "github",
+      "owner": "REPLACE_WITH_YOUR_GITHUB_USERNAME",
+      "repo": "voema-tuner"
+    },
     "win": {
       "target": ["nsis", "portable"],
-      "icon": "assets/icon.ico"
+      "icon": "assets/icon.ico",
+      "requestedExecutionLevel": "asInvoker"
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "deleteAppDataOnUninstall": false
     },
-    "files": ["out/**/*", "definitions/**/*", "assets/**/*"],
-    "extraResources": [{ "from": "definitions", "to": "definitions" }]
+    "mac": {
+      "target": [
+        { "target": "dmg", "arch": ["x64", "arm64"] },
+        { "target": "zip", "arch": ["x64", "arm64"] }
+      ],
+      "icon": "assets/icon.icns",
+      "category": "public.app-category.developer-tools",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "assets/entitlements.mac.plist",
+      "entitlementsInherit": "assets/entitlements.mac.plist"
+    },
+    "dmg": {
+      "title": "VOEMA Tuner ${version}",
+      "background": "assets/dmg-background.png",
+      "sign": false
+    },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "icon": "assets/icon.png",
+      "category": "Development",
+      "description": "Professional ECU Tuning Software"
+    }
   }
 }
